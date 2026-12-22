@@ -1,23 +1,5 @@
 @import "tailwindcss";
 
-/* The Fell types: cut for Oxford's press in the 1670s, and at home in an old library. */
-@font-face {
-  font-family: "IM Fell French Canon";
-  src: url("@fontsource/im-fell-french-canon/files/im-fell-french-canon-latin-400-normal.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "IM Fell DW Pica";
-  src: url("@fontsource/im-fell-dw-pica/files/im-fell-dw-pica-latin-400-normal.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "IM Fell DW Pica";
-  font-style: italic;
-  src: url("@fontsource/im-fell-dw-pica/files/im-fell-dw-pica-latin-400-italic.woff2") format("woff2");
-  font-display: swap;
-}
-
 @theme {
   --font-canon: "IM Fell French Canon", "Iowan Old Style", Georgia, serif;
   --font-pica: "IM Fell DW Pica", "Iowan Old Style", Georgia, serif;
@@ -41,6 +23,11 @@ body {
   background: radial-gradient(ellipse 62rem 34rem at 0% 104%, rgb(4 6 11 / 0.86) 0%, rgb(4 6 11 / 0.55) 38%, rgb(4 6 11 / 0) 72%);
 }
 
+/* The same idea, from the top, for the room's status strip. */
+.room-shade {
+  background: linear-gradient(to bottom, rgb(4 6 11 / 0.88) 0%, rgb(4 6 11 / 0.55) 46%, rgb(4 6 11 / 0) 100%);
+}
+
 @media (max-width: 640px) {
   .words-shade {
     background: linear-gradient(to top, rgb(4 6 11 / 0.92) 0%, rgb(4 6 11 / 0.7) 22%, rgb(4 6 11 / 0) 46%);
@@ -58,4 +45,33 @@ body {
     opacity: 0;
     transform: translateY(0.4rem);
   }
+}
+
+/* A quiet button that belongs to the library rather than to a web app. */
+.quiet-link {
+  cursor: pointer;
+  font-family: var(--font-pica);
+  font-style: italic;
+  text-decoration: underline;
+  text-decoration-color: rgb(219 229 239 / 0.4);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  transition: color 160ms ease, text-decoration-color 160ms ease;
+}
+
+.quiet-link:hover,
+.quiet-link:focus-visible {
+  color: #fff;
+  text-decoration-color: #fff;
+}
+
+.quiet-link:disabled {
+  cursor: default;
+  opacity: 0.45;
+  text-decoration-color: transparent;
+}
+
+.quiet-link:focus-visible {
+  outline: 2px solid var(--color-moon);
+  outline-offset: 3px;
 }

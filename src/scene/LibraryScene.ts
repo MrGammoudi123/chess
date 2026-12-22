@@ -1,7 +1,5 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import depthUrl from "../assets/memory-depth.webp";
-import pictureUrl from "../assets/memory.webp";
 import { bakeReflections, buildDust, buildFlames } from "./atmosphere";
 import { buildChess, type ChessSet, type Piece } from "./chess";
 import { BOARD_Y, HOME_SQUARE, MARKED_SQUARE, MOONLIGHT, PICTURE, ROOM, SQ, WARM, WINDOW, squareToWorld, type Quality, type Shared } from "./config";
@@ -13,6 +11,12 @@ import { buildRoom, printMoonCookie } from "./room";
 import { buildShelves } from "./shelves";
 import { SurfaceBaker } from "./textures";
 import { clamp01, damp, easeInOut, easeOut, lerp, smoothstep } from "./util";
+
+/** Public asset URLs (the original Vite build imported these as modules). */
+const pictureUrl = "/assets/memory.webp";
+const depthUrl = "/assets/memory-depth.webp";
+/** Next.js equivalent of the original `import.meta.env.DEV` guard. */
+const DEV = process.env.NODE_ENV !== "production";
 
 /** What the visitor should be told about right now. */
 export type Phase = "ready" | "carrying" | "over" | "mate" | "memory";
@@ -78,7 +82,7 @@ function loadImage(url: string): Promise<HTMLImageElement> {
   });
 }
 
-function judgeHardware(renderer: THREE.WebGLRenderer): Quality {
+export function judgeHardware(renderer: THREE.WebGLRenderer): Quality {
   const gl = renderer.getContext();
   const info = gl.getExtension("WEBGL_debug_renderer_info");
   const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
@@ -97,7 +101,7 @@ function judgeHardware(renderer: THREE.WebGLRenderer): Quality {
     dust: 1000,
     surfaceSize: 1024,
   };
-  if (import.meta.env.DEV && new URLSearchParams(location.search).has("full")) return large;
+  if (DEV && new URLSearchParams(location.search).has("full")) return large;
   if (software) {
     return { ...large, maxScale: Math.min(dpr, 0.8), minScale: 0.45, samples: 0, shadowSize: 2048, candleShadow: false, shaftSteps: 12, shaftScale: 0.34, dust: 500, surfaceSize: 512 };
   }
@@ -342,7 +346,7 @@ export class LibraryScene {
     this.last = performance.now();
     this.frameId = requestAnimationFrame(this.tick);
 
-    if (import.meta.env.DEV) (window as unknown as { library: LibraryScene }).library = this;
+    if (DEV) (window as unknown as { library: LibraryScene }).library = this;
   }
 
   /* ------------------------------- public moves ------------------------------- */
@@ -365,6 +369,19 @@ export class LibraryScene {
     this.forget();
     this.setPhase("ready");
     this.look("table", 0.25, 3);
+  }
+
+  /**
+   * Screen position of a square in the puzzle room. Read-only QA instrumentation
+   * for the automated pointer tests; it changes nothing about the puzzle.
+   */
+  probeSquare(square: string, lift = 0.03): { x: number; y: number } | null {
+    if (!/^[a-h][1-8]$/.test(square)) return null;
+    const file = "abcdefgh".indexOf(square[0]!);
+    const rank = Number(square[1]) - 1;
+    const point = squareToWorld(file, rank, BOARD_Y + lift).project(this.camera);
+    const r = this.renderer.domElement.getBoundingClientRect();
+    return { x: r.left + ((point.x + 1) / 2) * r.width, y: r.top + ((1 - point.y) / 2) * r.height };
   }
 
   dispose() {

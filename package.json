@@ -1,32 +1,47 @@
 {
-  "name": "react-vite-tailwind",
+  "name": "nextjs-postgresql-template",
   "private": true,
-  "version": "0.0.0",
-  "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "db:push": "drizzle-kit push",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "playwright test",
+    "check": "npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {
     "@fontsource/im-fell-dw-pica": "^5.3.1",
     "@fontsource/im-fell-french-canon": "^5.3.1",
-    "clsx": "2.1.1",
-    "react": "19.2.6",
+    "@playwright/test": "^1.66.1",
+    "@types/three": "^0.188.0",
+    "chess.js": "^1.4.0",
+    "clsx": "^2.1.1",
+    "dotenv": "17.3.1",
+    "drizzle-orm": "0.45.2",
+    "next": "16.4.6",
+    "pg": "8.20.0",
+    "react": "^19.2.6",
     "react-dom": "19.2.6",
-    "tailwind-merge": "3.4.0",
-    "three": "^0.188.0"
+    "tailwind-merge": "^3.4.0",
+    "three": "^0.188.0",
+    "vitest": "^5.1.2"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "4.1.17",
-    "@types/node": "22.19.17",
-    "@types/react": "19.2.7",
+    "@tailwindcss/postcss": "4.1.17",
+    "@types/node": "22.19.15",
+    "@types/pg": "8.18.0",
+    "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
-    "@types/three": "^0.188.0",
-    "@vitejs/plugin-react": "5.1.1",
+    "drizzle-kit": "0.31.10",
+    "eslint": "9.39.4",
+    "eslint-config-next": "16.4.6",
+    "postcss": "8.5.23",
     "tailwindcss": "4.1.17",
-    "typescript": "5.9.3",
-    "vite": "7.3.7",
-    "vite-plugin-singlefile": "2.3.0"
+    "typescript": "5.9.3"
   }
 }
