@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+/* The Fell types: cut for Oxford's press in the 1670s, and at home in an old library. */
+@font-face {
+  font-family: "IM Fell French Canon";
+  src: url("@fontsource/im-fell-french-canon/files/im-fell-french-canon-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "IM Fell DW Pica";
+  src: url("@fontsource/im-fell-dw-pica/files/im-fell-dw-pica-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "IM Fell DW Pica";
+  font-style: italic;
+  src: url("@fontsource/im-fell-dw-pica/files/im-fell-dw-pica-latin-400-italic.woff2") format("woff2");
+  font-display: swap;
+}
+
+@theme {
+  --font-canon: "IM Fell French Canon", "Iowan Old Style", Georgia, serif;
+  --font-pica: "IM Fell DW Pica", "Iowan Old Style", Georgia, serif;
+  --color-night: #04060b;
+  --color-moon: #dbe5ef;
+  --color-candle: #f6dcb2;
+}
+
+html {
+  background: var(--color-night);
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  overscroll-behavior: none;
+}
+
+/* Keeps the words legible whatever the visitor is looking at. */
+.words-shade {
+  background: radial-gradient(ellipse 62rem 34rem at 0% 104%, rgb(4 6 11 / 0.86) 0%, rgb(4 6 11 / 0.55) 38%, rgb(4 6 11 / 0) 72%);
+}
+
+@media (max-width: 640px) {
+  .words-shade {
+    background: linear-gradient(to top, rgb(4 6 11 / 0.92) 0%, rgb(4 6 11 / 0.7) 22%, rgb(4 6 11 / 0) 46%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arrive {
+    animation: arrive 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+}
