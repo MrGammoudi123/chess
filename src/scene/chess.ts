@@ -535,3 +535,35 @@ export function buildChess(m: Materials, shared: Shared, rim: { value: number })
 
   return { group, pieces, queen, king, kingHinge, overlay, rim, updateContact };
 }
+
+/* ------------------------------ reusable pieces ------------------------------
+ * Additive exports used by the multiplayer scene. The puzzle above is untouched:
+ * it still builds its own fixed position, its overlay and its beam.
+ * -------------------------------------------------------------------------- */
+
+/** Cached piece geometry and metrics, scaled to the board, shared by every piece. */
+export interface PieceKit {
+  geometry(kind: Kind): THREE.BufferGeometry;
+  metrics(kind: Kind): { height: number; radius: number };
+  dispose(): void;
+}
+
+export function createPieceKit(): PieceKit {
+  const cache = new Map<Kind, THREE.BufferGeometry>();
+  const geometry = (kind: Kind) => {
+    let g = cache.get(kind);
+    if (!g) {
+      g = SPECS[kind].make().scale(SQ, SQ, SQ);
+      cache.set(kind, g);
+    }
+    return g;
+  };
+  return {
+    geometry,
+    metrics: (kind) => ({ height: SPECS[kind].h * SQ, radius: SPECS[kind].r * SQ }),
+    dispose: () => {
+      for (const g of cache.values()) g.dispose();
+      cache.clear();
+    },
+  };
+}
