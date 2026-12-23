@@ -24,8 +24,9 @@ export default defineConfig({
       use: {
         browserName: "chromium",
         launchOptions: {
+          executablePath: process.env.E2E_CHROMIUM_PATH || undefined,
           // WebGL through SwiftShader: the scene renders without a GPU.
-          args: ["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
+          args: ["--no-sandbox", ...(process.env.E2E_CHROMIUM_PATH ? ["--no-zygote", "--in-process-gpu", "--use-gl=angle"] : []), "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
         },
       },
     },
@@ -33,7 +34,7 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command: `npm run start -- -p ${PORT}`,
+        command: `npm run start -- -H 127.0.0.1 -p ${PORT}`,
         url: `${BASE_URL}/api/health`,
         reuseExistingServer: true,
         timeout: 180_000,

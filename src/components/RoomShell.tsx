@@ -13,5 +13,5 @@ const RoomClient = dynamic(() => import("./RoomClient"), {
 });
 
 export default function RoomShell({ code }: { code: string }) {
-  return <RoomClient code={code} />;
+  return <RoomClient key={code} code={code} />;
 }

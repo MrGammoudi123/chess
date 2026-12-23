@@ -369,3 +369,23 @@ and API), run this on two real machines:
 4. Add a retention job for abandoned rooms.
 5. Then perform the manual cross-network checklist above before calling the mode
    released.
+
+### Multiplayer sound and material feedback
+
+The six original, locally hosted room sounds are triggered from accepted server
+snapshots (not speculative gestures). Checkmate takes precedence over the
+generic game-ending sound, and check over a capture or a quiet move. Duplicate
+or older snapshots do not replay sounds; refreshing an existing room does not
+replay its history. Browsers may require a tap/click before audio can start.
+Sound preferences are stored on the device. A recent blocked sound may play on
+the first gesture; older queued sounds are discarded.
+
+The checked king's square is highlighted in both 3D camera modes. Material
+totals are calculated from the server's FEN, and captured pieces from its SAN
+history, including en passant and promotions. No database or environment
+variable changes are required. Qh7 remains independent.
+
+The MP3 assets are versioned; no generation or FFmpeg is needed on Netlify.
+To regenerate locally, run `node scripts/generate-sounds.cjs` from the repo
+root, then convert each generated WAV to mono 22,050 Hz MP3 at 48 kbps:
+`ffmpeg -i input.wav -ac 1 -ar 22050 -b:a 48k output.mp3`.

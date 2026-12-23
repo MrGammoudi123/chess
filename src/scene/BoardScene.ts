@@ -48,6 +48,7 @@ export interface BoardState {
   mySide: PlayerSide;
   /** True only while the game is active, it is my turn and I am connected. */
   movable: boolean;
+  checkSquare: string | null;
 }
 
 interface Target {
@@ -193,6 +194,10 @@ export class BoardScene {
   private readonly owned: { dispose(): void }[] = [];
   private readonly board = new THREE.Group();
   private readonly markers = new THREE.Group();
+  private readonly checkTile = new THREE.Mesh(
+    new THREE.PlaneGeometry(SQ * 0.96, SQ * 0.96).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: 0xff3535, transparent: true, opacity: 0.55, depthWrite: false }),
+  );
   private readonly proxyGeometry = new Map<Kind, THREE.BufferGeometry>();
 
   private readonly shared: Shared = {
@@ -218,7 +223,7 @@ export class BoardScene {
 
   private pieces: LivePiece[] = [];
   private nextId = 1;
-  private state: BoardState = { fen: "8/8/8/8/8/8/8/8 w - - 0 1", mySide: "white", movable: false };
+  private state: BoardState = { fen: "8/8/8/8/8/8/8/8 w - - 0 1", mySide: "white", movable: false, checkSquare: null };
   private legalFor: (square: string) => string[] = () => [];
 
   private drag: { piece: LivePiece; pointer: number; grip: number; offset: THREE.Vector2; startX: number; startY: number; travelled: number } | null = null;
@@ -431,6 +436,9 @@ export class BoardScene {
       this.tileMarks.push(tile);
       this.markers.add(tile);
     }
+    this.checkTile.visible = false;
+    this.checkTile.renderOrder = 6;
+    this.markers.add(this.checkTile);
     this.board.add(this.markers);
 
     this.resize();
@@ -452,6 +460,8 @@ export class BoardScene {
     const changed = next.fen !== this.state.fen;
     const sideChanged = next.mySide !== this.state.mySide;
     this.state = { ...next };
+    this.checkTile.visible = Boolean(next.checkSquare);
+    if (next.checkSquare) this.checkTile.position.copy(bySquare(next.checkSquare, BOARD_Y + 0.0034));
     if (changed) this.reconcile();
     if (sideChanged && !this.drag) this.look();
     if (!next.movable) this.clearSelection();
@@ -1108,6 +1118,7 @@ export class BoardScene {
     this.age += dt;
     this.shared.time.value += this.calm ? dt * 0.25 : dt;
 
+    if (this.checkTile.visible) this.checkTile.material.opacity = this.calm ? 0.55 : 0.53 + 0.16 * Math.sin(this.age * 4);
     this.movePieces(dt);
     this.moveEye(dt);
     this.lightRoom(dt);
