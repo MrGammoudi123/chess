@@ -4,6 +4,9 @@ import { Chess, type Square } from "chess.js";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import MaterialPanel from "./MaterialPanel";
+import { checkedKing, confirmedSound, isCurrentView, materialFeedback } from "@/lib/game-feedback";
+import { RoomAudio, readSoundPreferences, saveSoundPreferences, type SoundPreferences } from "@/lib/room-audio";
 import type { PlayerView, PromotionPiece } from "@/lib/protocol";
 import type { PlayerSide, ViewMode } from "@/scene/BoardScene";
 import { cn } from "@/utils/cn";
@@ -42,6 +45,41 @@ export default function RoomClient({ code }: Props) {
   const [confirmResign, setConfirmResign] = useState(false);
   const [copied, setCopied] = useState(false);
   const [glLost, setGlLost] = useState(false);
+  const [sound, setSound] = useState<SoundPreferences>(readSoundPreferences);
+  const audio = useRef<RoomAudio | null>(null);
+  const viewRef = useRef<PlayerView | null>(null);
+
+  useEffect(() => {
+    const player = new RoomAudio();
+    audio.current = player;
+    return () => { audio.current = null; player.dispose(); };
+  }, [code]);
+
+  function changeSound(next: SoundPreferences) {
+    setSound(next);
+    saveSoundPreferences(next);
+    audio.current?.setPreferences(next);
+  }
+
+  // Both polling and action replies share one monotonic authoritative stream.
+  const acceptView = useCallback((next: PlayerView) => {
+    const previous = viewRef.current;
+    if (!isCurrentView(previous, next)) return false;
+    const oldGame = previous?.code === next.code ? previous.game : null;
+    if (next.joined && next.game) {
+      let freshSeat = false;
+      try {
+        const key = `chess:room:seen:${next.code}`;
+        freshSeat = !localStorage.getItem(key);
+        localStorage.setItem(key, "1");
+      } catch { /* If storage is blocked, suppress initial sounds rather than replay on refresh. */ }
+      const event = confirmedSound(oldGame, next.game, freshSeat);
+      if (event) audio.current?.play(event);
+    }
+    viewRef.current = next;
+    setView(next);
+    return true;
+  }, []);
 
   // The link needs this browser's own origin. The room mounts on the client, so
   // the origin is known on the very first render.
@@ -57,6 +95,9 @@ export default function RoomClient({ code }: Props) {
   /* ------------------------------ local hints only --------------------------- */
 
   const movesKey = game?.moves.join(" ") ?? "";
+  const fen = game?.fen ?? START_FEN;
+  const material = useMemo(() => materialFeedback(fen, movesKey ? movesKey.split(" ") : []), [fen, movesKey]);
+  const checkSquare = checkedKing(game);
   const chess = useMemo(() => {
     const c = new Chess();
     for (const san of movesKey ? movesKey.split(" ") : []) {
@@ -94,6 +135,7 @@ export default function RoomClient({ code }: Props) {
 
     const schedule = () => {
       if (stopped) return;
+      if (timer) window.clearTimeout(timer);
       timer = window.setTimeout(poll, document.hidden ? Math.max(delay, 3500) : delay);
     };
 
@@ -107,7 +149,8 @@ export default function RoomClient({ code }: Props) {
         }
         if (!response.ok) throw new Error(`poll ${response.status}`);
         const data: { view: PlayerView } = await response.json();
-        setView(data.view);
+        if (stopped) return;
+        if (!acceptView(data.view)) { schedule(); return; }
         setLink("online");
         delay = POLL_MS;
         const version = data.view.game?.version ?? null;
@@ -143,7 +186,8 @@ export default function RoomClient({ code }: Props) {
           setNotice(data.error?.message ?? "The room could not be opened.");
           return;
         }
-        setView(data.view);
+        if (stopped) return;
+        if (!acceptView(data.view)) return;
         setPhase(data.view.joined ? "ready" : data.view.full ? "full" : "error");
         if (data.view.joined) schedule();
       } catch {
@@ -169,7 +213,7 @@ export default function RoomClient({ code }: Props) {
       window.removeEventListener("online", wake);
       window.removeEventListener("offline", onOffline);
     };
-  }, [code]);
+  }, [code, acceptView]);
 
   /* ---------------------------------- actions -------------------------------- */
 
@@ -188,7 +232,7 @@ export default function RoomClient({ code }: Props) {
         const data: { accepted?: boolean; reason?: { code: string; message: string }; view?: PlayerView } =
           await response.json();
         if (data.view) {
-          setView(data.view);
+          acceptView(data.view);
           setLink("online");
         }
         if (!data.accepted) {
@@ -202,7 +246,7 @@ export default function RoomClient({ code }: Props) {
         setBusy(false);
       }
     },
-    [code, view],
+    [code, view, acceptView],
   );
 
   const requestMove = useCallback(
@@ -232,7 +276,7 @@ export default function RoomClient({ code }: Props) {
         body: JSON.stringify(body ?? {}),
       });
       const data: { accepted?: boolean; reason?: { message: string }; view?: PlayerView } = await response.json();
-      if (data.view) setView(data.view);
+      if (data.view) acceptView(data.view);
       if (data.accepted === false) setNotice(data.reason?.message ?? "That request was refused.");
     } catch {
       setLink(navigator.onLine ? "reconnecting" : "offline");
@@ -294,7 +338,8 @@ export default function RoomClient({ code }: Props) {
       {view?.joined && (
         <BoardCanvas
           className="absolute inset-0 touch-none"
-          fen={game?.fen ?? START_FEN}
+          fen={fen}
+          checkSquare={checkSquare}
           mySide={side}
           movable={movable}
           version={game?.version ?? 0}
@@ -314,6 +359,7 @@ export default function RoomClient({ code }: Props) {
             <p className="mt-2 font-pica text-base text-moon/75" data-testid="side-label">
               You play {side === "white" ? "Ivory — White" : "Red — Black"}
             </p>
+            {view?.joined && <MaterialPanel material={material} myColour={myColour} />}
           </div>
           <div className="flex min-w-0 flex-col items-start gap-2 sm:items-end">
             <div className="flex min-w-0 items-center gap-2">
@@ -329,9 +375,19 @@ export default function RoomClient({ code }: Props) {
                 {copied ? "Copied" : "Copy Invite Link"}
               </button>
             </div>
-            <Link href="/play" className="quiet-link text-base" data-testid="lobby-link">
-              Another room
-            </Link>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <button type="button" className="quiet-link text-base" aria-pressed={sound.muted} data-testid="sound-toggle"
+                onClick={() => changeSound({ ...sound, muted: !sound.muted })}>
+                {sound.muted ? "Sound off" : "Sound on"}
+              </button>
+              <label className="flex items-center gap-1 font-pica text-sm text-moon/80">
+                Volume
+                <input type="range" min="0" max="100" step="5" value={Math.round(sound.volume * 100)}
+                  className="w-16 accent-amber-400" aria-label="Sound volume" data-testid="sound-volume"
+                  onChange={event => changeSound({ ...sound, volume: Number(event.target.value) / 100 })} />
+              </label>
+              <Link href="/play" className="quiet-link text-base" data-testid="lobby-link">Another room</Link>
+            </div>
           </div>
         </div>
       </div>
@@ -467,9 +523,9 @@ export default function RoomClient({ code }: Props) {
               </div>
             )}
 
-            {game?.inCheck && !finished && (
-              <p className="font-pica text-base text-candle" data-testid="check">
-                {myTurn ? "You are in check." : "Opponent is in check."}
+            {checkSquare && (
+              <p role="status" className="font-pica text-base text-red-300" data-testid="check">
+                {finished ? "Checkmate." : myTurn ? "You are in check." : "Opponent is in check."}
               </p>
             )}
           </div>
@@ -488,6 +544,9 @@ export default function RoomClient({ code }: Props) {
               Send the invitation to your friend. The board keeps your seat while you wait, and the room takes only one
               more player.
             </p>
+            <button type="button" className="quiet-link mt-3 text-base" onClick={() => changeSound({ ...sound, muted: !sound.muted })}>
+              {sound.muted ? "Sound off — enable" : "Sound on — mute"}
+            </button>
             <div className="mt-5 flex items-center gap-2">
               <input
                 readOnly

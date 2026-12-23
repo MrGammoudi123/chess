@@ -7,6 +7,7 @@ export interface BoardCanvasProps {
   fen: string;
   mySide: PlayerSide;
   movable: boolean;
+  checkSquare: string | null;
   version: number;
   viewMode: ViewMode;
   lastMove: { from: string; to: string } | null;
@@ -27,6 +28,7 @@ export default function BoardCanvas({
   fen,
   mySide,
   movable,
+  checkSquare,
   version,
   viewMode,
   lastMove,
@@ -43,9 +45,9 @@ export default function BoardCanvas({
   // The scene is created asynchronously and outlives individual renders, so it
   // reads what it needs from one "latest props" box that is refreshed after
   // every render rather than during it.
-  const latest = useRef({ fen, mySide, movable, viewMode, lastMove, legalFor, onMoveRequest, onReady, onLost, onSelect });
+  const latest = useRef({ fen, mySide, movable, checkSquare, viewMode, lastMove, legalFor, onMoveRequest, onReady, onLost, onSelect });
   useEffect(() => {
-    latest.current = { fen, mySide, movable, viewMode, lastMove, legalFor, onMoveRequest, onReady, onLost, onSelect };
+    latest.current = { fen, mySide, movable, checkSquare, viewMode, lastMove, legalFor, onMoveRequest, onReady, onLost, onSelect };
   });
 
   useEffect(() => {
@@ -72,7 +74,7 @@ export default function BoardCanvas({
         const now = latest.current;
         opened.setHintSource((square) => latest.current.legalFor(square));
         opened.setViewMode(now.viewMode);
-        opened.setState({ fen: now.fen, mySide: now.mySide, movable: now.movable });
+        opened.setState({ fen: now.fen, mySide: now.mySide, movable: now.movable, checkSquare: now.checkSquare });
         opened.setLastMove(now.lastMove?.from ?? null, now.lastMove?.to ?? null);
         window.__chessProbe = { projectSquare: (square) => opened.projectSquare(square) };
       })
@@ -90,8 +92,8 @@ export default function BoardCanvas({
   }, []);
 
   useEffect(() => {
-    sceneRef.current?.setState({ fen, mySide, movable });
-  }, [fen, mySide, movable]);
+    sceneRef.current?.setState({ fen, mySide, movable, checkSquare });
+  }, [fen, mySide, movable, checkSquare]);
 
   useEffect(() => {
     sceneRef.current?.setViewMode(viewMode);
@@ -113,6 +115,7 @@ export default function BoardCanvas({
       data-my-side={mySide}
       data-movable={movable ? "true" : "false"}
       data-version={version}
+      data-check-square={checkSquare ?? ""}
     />
   );
 }
