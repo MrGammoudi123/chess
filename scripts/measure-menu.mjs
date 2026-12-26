@@ -1,0 +1,21 @@
+// Menu load under a documented mid-range profile: 9 Mbit/s down, 170 ms RTT, 4x CPU slowdown.
+import { chromium } from "@playwright/test";
+const BASE = process.argv[2] ?? "http://127.0.0.1:3000";
+const browser = await chromium.launch({ args: ["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+const cdp = await page.context().newCDPSession(page);
+await cdp.send("Network.enable");
+await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 170, downloadThroughput: 9e6 / 8, uploadThroughput: 1.5e6 / 8 });
+await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+let bytes = 0;
+let engine = 0;
+cdp.on("Network.loadingFinished", (e) => (bytes += e.encodedDataLength));
+page.on("request", (r) => r.url().includes("/engine/") && engine++);
+const t0 = Date.now();
+await page.goto(BASE);
+await page.getByTestId("menu-local").click({ trial: true });
+const interactiveMs = Date.now() - t0;
+const paint = await page.evaluate(() => Math.round(performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0));
+const ready = await page.locator('[data-testid="menu-backdrop"][data-ready="true"]').waitFor({ state: "attached", timeout: 90000 }).then(() => Date.now() - t0, () => null);
+console.log(JSON.stringify({ interactiveMs, firstContentfulPaintMs: paint, scene3dMs: ready, transferKB: Math.round(bytes / 1024), engineRequests: engine }));
+await browser.close();

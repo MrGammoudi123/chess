@@ -1,0 +1,19 @@
+Chess engine used by "Play vs Computer"
+
+Stockfish.js 19.0.2, "lite single-threaded" WebAssembly build
+(c) 2026 Chess.com, LLC, based on Stockfish (c) The Stockfish developers.
+Licensed under the GNU General Public License version 3. Full text: /engine/Copying.txt
+
+Files, unmodified from the npm package "stockfish@19.0.2" (bin/ directory):
+  stockfish-19-lite-single.js
+  stockfish-19-lite-single.wasm
+
+Corresponding source and build instructions (build.js, "npm run build"):
+  https://github.com/nmrugg/stockfish.js            (tag/release for version 19)
+  https://registry.npmjs.org/stockfish/-/stockfish-19.0.2.tgz
+  https://github.com/official-stockfish/Stockfish   (upstream engine)
+
+The engine runs as a separate program in a Web Worker and communicates with the
+game only through the text-based UCI protocol. It is distributed here with its
+own licence. If you redistribute this project you must keep this notice and the
+licence, and be able to provide the corresponding source for these binaries.

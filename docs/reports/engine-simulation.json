@@ -1,0 +1,71 @@
+{
+  "results": [
+    {
+      "weaker": 0,
+      "stronger": 1,
+      "games": 6,
+      "strongerScore": 6,
+      "illegal": 0
+    },
+    {
+      "weaker": 1,
+      "stronger": 2,
+      "games": 6,
+      "strongerScore": 6,
+      "illegal": 0
+    },
+    {
+      "weaker": 2,
+      "stronger": 3,
+      "games": 6,
+      "strongerScore": 6,
+      "illegal": 0
+    },
+    {
+      "weaker": 3,
+      "stronger": 4,
+      "games": 6,
+      "strongerScore": 6,
+      "illegal": 0
+    },
+    {
+      "weaker": 4,
+      "stronger": 6,
+      "games": 4,
+      "strongerScore": 4,
+      "illegal": 0
+    }
+  ],
+  "timing": {
+    "0": {
+      "moves": 203,
+      "p50ms": 10,
+      "p95ms": 28
+    },
+    "1": {
+      "moves": 435,
+      "p50ms": 12,
+      "p95ms": 28
+    },
+    "2": {
+      "moves": 447,
+      "p50ms": 13,
+      "p95ms": 27
+    },
+    "3": {
+      "moves": 532,
+      "p50ms": 18,
+      "p95ms": 49
+    },
+    "4": {
+      "moves": 462,
+      "p50ms": 36,
+      "p95ms": 85
+    },
+    "6": {
+      "moves": 147,
+      "p50ms": 1521,
+      "p95ms": 1543
+    }
+  }
+}

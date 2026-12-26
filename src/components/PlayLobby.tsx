@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import LivingBackdrop from "./LivingBackdrop";
 
 const CODE_RE = /^[A-Za-z0-9_-]{16,32}$/;
 
@@ -47,18 +48,12 @@ export default function PlayLobby() {
   }
 
   return (
-    <main className="relative min-h-dvh overflow-hidden bg-night px-6 py-16 text-moon sm:px-10">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-70"
-        style={{
-          background:
-            "radial-gradient(70rem 40rem at 78% -8%, rgb(58 86 138 / 0.35) 0%, rgb(4 6 11 / 0) 62%), radial-gradient(48rem 30rem at 10% 110%, rgb(120 70 32 / 0.28) 0%, rgb(4 6 11 / 0) 68%)",
-        }}
-      />
-      <div className="relative mx-auto max-w-2xl">
+    <main className="relative min-h-dvh overflow-hidden bg-night px-6 py-10 text-moon sm:px-[6vw]">
+      <LivingBackdrop mood="friend" />
+      <div aria-hidden className="menu-shade pointer-events-none absolute inset-0" />
+      <div className="relative z-10 max-w-xl">
         <Link href="/" className="quiet-link text-base" data-testid="back-to-puzzle">
-          Back to the library
+          Library menu
         </Link>
 
         <h1 className="arrive mt-10 font-canon text-[clamp(2.5rem,7vw,4rem)] leading-[0.95]">Play with a Friend</h1>

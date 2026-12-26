@@ -1,0 +1,59 @@
+{
+  "label": "after",
+  "environment": "headless Chromium, SwiftShader software WebGL, 1280x800, localhost",
+  "puzzle": {
+    "domMs": 175,
+    "usable3dMs": 6237,
+    "jsKB": 366,
+    "totalKB": 898,
+    "frames": {
+      "fps": 1.2,
+      "p50": 616.7,
+      "p95": 2499.8,
+      "drawCalls": 100,
+      "triangles": 474804,
+      "heapMB": 26
+    }
+  },
+  "lobby": {
+    "domMs": 92,
+    "usable3dMs": 142,
+    "jsKB": 378,
+    "totalKB": 908
+  },
+  "room": {
+    "frames": {
+      "fps": 0.8,
+      "p50": 1583.3,
+      "p95": 1733.3,
+      "drawCalls": 95,
+      "triangles": 396783,
+      "heapMB": 28
+    }
+  },
+  "idle40s": {
+    "apiRequests": 75,
+    "apiBytes": 0,
+    "avgResponseBytes": 0,
+    "dbRowWrites": 8,
+    "dbIndexAndSeqScans": 1625,
+    "dbTransactions": 164
+  },
+  "remoteMoveMs": {
+    "samples": 10,
+    "p50": 427,
+    "p95": 896,
+    "all": [
+      71,
+      154,
+      183,
+      241,
+      274,
+      427,
+      582,
+      684,
+      828,
+      896
+    ]
+  }
+}

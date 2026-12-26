@@ -17,7 +17,7 @@ test.describe("Qh7 puzzle (protected feature)", () => {
     // Every API request is blocked: the puzzle must not need any of them.
     await page.route("**/api/**", (route) => route.abort());
 
-    await page.goto("/");
+    await page.goto("/puzzle");
     await expect(page.getByTestId("play-with-a-friend-link")).toBeVisible();
 
     // The golden button appears only once the library is open.

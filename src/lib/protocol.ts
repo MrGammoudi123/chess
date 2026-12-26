@@ -48,7 +48,26 @@ export interface PlayerView {
   /** Null until the caller holds a seat in the room. */
   game: GameSnapshot | null;
   serverTime: string;
+  /** Latest chat sequence number (0 when the caller has no seat). */
+  chatSeq?: number;
+  rematch?: { white: boolean; black: boolean; nextCode: string | null };
 }
+
+export interface ChatMessage {
+  seq: number;
+  side: Side;
+  clientId: string;
+  body: string;
+  at: string;
+}
+
+export interface SyncResponse {
+  view: PlayerView;
+  sig: string;
+  chat: ChatMessage[];
+}
+
+export const CHAT_MAX = 500;
 
 export type RoomErrorCode =
   | "ROOM_NOT_FOUND"

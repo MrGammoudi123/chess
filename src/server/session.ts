@@ -36,11 +36,8 @@ export async function readGuestId(): Promise<string | null> {
   const jar = await cookies();
   const token = jar.get(GUEST_COOKIE)?.value;
   if (!token || token.length < 32) return null;
-  const rows = await db
-    .update(guests)
-    .set({ lastSeenAt: new Date() })
-    .where(eq(guests.tokenHash, hashToken(token)))
-    .returning({ id: guests.id });
+  // A pure read: authentication never writes. Presence is tracked per seat.
+  const rows = await db.select({ id: guests.id }).from(guests).where(eq(guests.tokenHash, hashToken(token))).limit(1);
   return rows[0]?.id ?? null;
 }
 

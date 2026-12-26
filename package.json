@@ -15,33 +15,33 @@
     "check": "npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {
-    "@fontsource/im-fell-dw-pica": "^5.3.1",
-    "@fontsource/im-fell-french-canon": "^5.3.1",
-    "@playwright/test": "^1.66.1",
-    "@types/three": "^0.188.0",
+    "@fontsource/im-fell-dw-pica": "^6.0.0",
+    "@fontsource/im-fell-french-canon": "^6.0.0",
     "chess.js": "^1.4.0",
     "clsx": "^2.1.1",
     "dotenv": "17.3.1",
     "drizzle-orm": "0.45.2",
     "next": "16.4.6",
     "pg": "8.20.0",
-    "react": "^19.2.6",
+    "react": "19.2.6",
     "react-dom": "19.2.6",
-    "tailwind-merge": "^3.4.0",
-    "three": "^0.188.0",
-    "vitest": "^5.1.2"
+    "tailwind-merge": "^3.7.3",
+    "three": "^0.188.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "4.1.17",
     "@types/node": "22.19.15",
     "@types/pg": "8.18.0",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
+    "@types/three": "^0.188.0",
     "drizzle-kit": "0.31.10",
     "eslint": "9.39.4",
     "eslint-config-next": "16.4.6",
     "postcss": "8.5.23",
     "tailwindcss": "4.1.17",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vitest": "^5.1.2"
   }
 }
