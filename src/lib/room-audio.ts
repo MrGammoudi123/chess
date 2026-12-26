@@ -1,4 +1,5 @@
 import { SOUND_NAMES, type SoundName } from "./game-feedback";
+import { readSettings } from "./settings";
 
 export interface SoundPreferences { muted: boolean; volume: number }
 export const DEFAULT_SOUND: SoundPreferences = { muted: false, volume: 0.65 };
@@ -24,6 +25,7 @@ export class RoomAudio {
   private generation = 0;
   private closed = false;
   private settings = readSoundPreferences();
+  private timer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     for (const name of SOUND_NAMES) {
@@ -71,13 +73,24 @@ export class RoomAudio {
     this.updateGain();
     if (preferences.muted || preferences.volume === 0) {
       this.pending = null;
+      this.cancelDelayed();
       this.generation++;
       this.stop();
     }
   }
 
   private updateGain() {
-    if (this.gain) this.gain.gain.value = this.settings.muted ? 0 : this.settings.volume;
+    if (this.gain) this.gain.gain.value = this.settings.muted ? 0 : this.settings.volume * readSettings().master;
+  }
+
+  /** Re-reads the master volume after a settings change. */
+  refresh() {
+    this.updateGain();
+  }
+
+  private cancelDelayed() {
+    if (this.timer !== null) clearTimeout(this.timer);
+    this.timer = null;
   }
 
   private stop() {
@@ -85,8 +98,20 @@ export class RoomAudio {
     this.source = null;
   }
 
-  play(name: SoundName) {
+  /**
+   * Plays a confirmed event, optionally at the moment the piece touches down.
+   * A newer event replaces one still waiting, so sounds never queue up.
+   */
+  play(name: SoundName, delayMs = 0) {
+    this.cancelDelayed();
     if (this.closed || this.settings.muted || this.settings.volume === 0) return;
+    if (delayMs > 0) {
+      this.timer = setTimeout(() => {
+        this.timer = null;
+        this.play(name);
+      }, delayMs);
+      return;
+    }
     if (!this.context || this.context.state !== "running") {
       this.pending = { name, at: Date.now() };
       return;
@@ -108,6 +133,7 @@ export class RoomAudio {
   dispose() {
     this.closed = true;
     this.pending = null;
+    this.cancelDelayed();
     this.stop();
     window.removeEventListener("pointerdown", this.unlock, true);
     window.removeEventListener("pointerup", this.unlock, true);

@@ -122,6 +122,9 @@ export default function PuzzleExperience() {
       <div aria-hidden className="words-shade pointer-events-none absolute inset-0" />
 
       <nav className="absolute top-[max(1.25rem,4vh)] right-[max(1.25rem,4vw)] z-10 text-right">
+        <Link href="/" className="quiet-link mr-5 text-lg" data-testid="menu-link">
+          Library menu
+        </Link>
         <Link
           href="/play"
           className="quiet-link text-lg"

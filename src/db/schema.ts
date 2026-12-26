@@ -7,6 +7,7 @@ import {
   pgTable,
   text,
   timestamp,
+  primaryKey,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
@@ -28,7 +29,13 @@ export const rooms = pgTable("rooms", {
   code: text("code").notNull().unique(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   lastActivityAt: timestamp("last_activity_at", { withTimezone: true }).notNull().defaultNow(),
-});
+  /** Highest chat sequence number in this room; also the chat change cursor. */
+  chatSeq: integer("chat_seq").notNull().default(0),
+  rematchWhite: boolean("rematch_white").notNull().default(false),
+  rematchBlack: boolean("rematch_black").notNull().default(false),
+  /** Room holding the rematch, once both players have agreed. */
+  nextCode: text("next_code"),
+}, (t) => [index("rooms_last_activity_idx").on(t.lastActivityAt)]);
 
 /** Two seats per room, bound to a guest identity (not to a socket or a tab). */
 export const seats = pgTable(
@@ -48,6 +55,7 @@ export const seats = pgTable(
   (t) => [
     uniqueIndex("seats_room_side_idx").on(t.roomId, t.side),
     uniqueIndex("seats_room_guest_idx").on(t.roomId, t.guestId),
+    index("seats_guest_joined_idx").on(t.guestId, t.joinedAt),
   ],
 );
 
@@ -108,5 +116,24 @@ export const moveRequests = pgTable(
   (t) => [
     uniqueIndex("move_requests_room_request_idx").on(t.roomId, t.requestId),
     index("move_requests_room_created_idx").on(t.roomId, t.createdAt),
+  ],
+);
+
+/** Private correspondence between the two seats of one room. */
+export const chatMessages = pgTable(
+  "chat_messages",
+  {
+    roomId: uuid("room_id")
+      .notNull()
+      .references(() => rooms.id, { onDelete: "cascade" }),
+    seq: integer("seq").notNull(),
+    side: text("side").$type<"white" | "black">().notNull(),
+    clientId: text("client_id").notNull(),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.roomId, t.seq] }),
+    uniqueIndex("chat_messages_client_idx").on(t.roomId, t.side, t.clientId),
   ],
 );

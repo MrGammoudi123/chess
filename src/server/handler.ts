@@ -1,4 +1,5 @@
-import { errorResponse, statusForCode } from "./http";
+import { headers } from "next/headers";
+import { errorResponse, isCrossSite, statusForCode } from "./http";
 import { RoomError } from "./rooms";
 import { ensureGuest, readGuestId } from "./session";
 
@@ -11,6 +12,9 @@ export async function withGuest(
   options: { create?: boolean } = {},
 ): Promise<Response> {
   try {
+    if (isCrossSite((await headers()).get("sec-fetch-site"))) {
+      return errorResponse(403, { code: "FORBIDDEN", message: "Cross-site requests are refused." });
+    }
     const guestId = options.create ? (await ensureGuest()).guestId : await readGuestId();
     if (!guestId) {
       return errorResponse(401, { code: "UNAUTHENTICATED", message: "No guest session yet. Reload the page." });
